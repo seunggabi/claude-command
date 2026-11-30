@@ -52,7 +52,7 @@ git clone https://github.com/seunggabi/claude-command.git /tmp/claude-command \
 
 This installs:
 - Commands → `~/.claude/commands/`
-- Skills → `~/.claude/skills/` (strategy) + Claude Code Skills (obra/superpowers, blader/humanizer, nextlevelbuilder/ui-ux-pro-max-skill, vercel-labs/skills)
+- Skills → `~/.claude/skills/` (strategy) + Claude Code Skills (obra/superpowers, blader/humanizer, nextlevelbuilder/ui-ux-pro-max-skill, vercel-labs/skills, seunggabi/mac-optimize)
 - Settings → `~/.claude/settings.json`
 - Rules → `~/.claude/CLAUDE.md`
 
@@ -68,7 +68,7 @@ git clone https://github.com/seunggabi/claude-command.git /tmp/claude-command &&
 
 This installs:
 - Commands → `.claude/commands/`
-- Skills → `.claude/skills/` (strategy) + Claude Code Skills (obra/superpowers, blader/humanizer, nextlevelbuilder/ui-ux-pro-max-skill, vercel-labs/skills)
+- Skills → `.claude/skills/` (strategy) + Claude Code Skills (obra/superpowers, blader/humanizer, nextlevelbuilder/ui-ux-pro-max-skill, vercel-labs/skills, seunggabi/mac-optimize)
 - Settings → `.claude/settings.json`
 - Rules → `.claude/CLAUDE.md`
 
@@ -83,7 +83,7 @@ Re-run the install command. The installer is idempotent — it replaces the mana
 ./install.sh --uninstall
 ```
 
-**Note:** The installer automatically adds Claude Code skills (superpowers, humanizer, ui-ux-pro-max, vercel-labs). If `npx` is not available, manual installation instructions will be displayed.
+**Note:** The installer automatically adds Claude Code skills (superpowers, humanizer, ui-ux-pro-max, vercel-labs, mac-optimize). If `npx` is not available, manual installation instructions will be displayed.
 
 ## Settings
 
@@ -103,6 +103,7 @@ Session logs are automatically saved to `.claude/logs/{session_id}.jsonl` via `U
 | `/release`        | Create version tag and GitHub release                 |
 | `/changelog`      | Generate changelog from commits                       |
 | `/strategy`       | Multi-agent repo analysis & next-step planning        |
+| `/mac-optimize`   | macOS checkup and cleanup (skill)                     |
 
 ### `/commit-push-pr`
 
@@ -157,6 +158,10 @@ Multi-agent repo analysis with 7 specialized agents run in parallel (Architect, 
 Outputs 12 reports to `./strategy/` including strategy, backlog, and roadmap.
 
 Also available as an auto-triggering skill — Claude will suggest it when you ask "what should I work on?" or "analyze this repo".
+
+### `/mac-optimize`
+
+Installed as a skill from [seunggabi/mac-optimize](https://github.com/seunggabi/mac-optimize), which keeps its own docs and guard hook. It diagnoses the Mac, runs five read-or-clean agents in parallel, asks before anything that needs your decision, and ends with a before/after report. `/mac-optimize report` changes nothing.
 
 ## Conventions
 

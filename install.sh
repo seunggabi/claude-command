@@ -33,6 +33,7 @@ readonly SKILLS=(
   "blader/humanizer"
   "nextlevelbuilder/ui-ux-pro-max-skill"
   "vercel-labs/skills"
+  "seunggabi/mac-optimize"
 )
 
 # --- Parse arguments ---
