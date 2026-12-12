@@ -72,6 +72,10 @@ This installs:
 - Settings → `.claude/settings.json`
 - Rules → `.claude/CLAUDE.md`
 
+### Star Request
+
+After a successful install, the installer may ask once whether you want to star this repository on GitHub (default: no; no answer within 30 seconds counts as no). It asks only when both input and output are a terminal, and never in CI or when run as root. Nothing is starred unless you answer `y`. Users who have already starred it are not asked, and it is never asked again on re-runs or updates (a marker is kept in `${XDG_CONFIG_HOME:-~/.config}/claude-command/star-offered`). Set `CLAUDE_COMMAND_NO_STAR=1` to turn it off. It does not run for `--uninstall`.
+
 ### Update
 
 Re-run the install command. The installer is idempotent — it replaces the managed block and overwrites commands without affecting other content.

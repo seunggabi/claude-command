@@ -319,6 +319,111 @@ install_skills() {
   echo "  Skills: ${installed} installed, ${skipped} skipped, ${failed} failed"
 }
 
+# --- Helper: Run gh with a time limit (no `timeout` on stock macOS) ---
+# Usage: run_gh_limited ERR_FILE gh-args...   (stdout discarded, stderr -> ERR_FILE)
+run_gh_limited() {
+  local err_file="$1"
+  shift
+  local pid i=0 rc
+  GH_PROMPT_DISABLED=1 gh "$@" > /dev/null 2> "$err_file" < /dev/null &
+  pid=$!
+  while kill -0 "$pid" 2> /dev/null; do
+    if [[ $i -ge 100 || "$STAR_INTERRUPTED" == true ]]; then
+      kill -9 "$pid" 2> /dev/null
+      wait "$pid" 2> /dev/null
+      return 124
+    fi
+    sleep 0.1
+    i=$((i + 1))
+  done
+  wait "$pid"
+  rc=$?
+  return "$rc"
+}
+
+# --- Helper: One-time, opt-in offer to star the repo on GitHub ---
+# Never fails the install: always returns 0.
+offer_star() {
+  local repo="seunggabi/claude-command"
+  local url="https://github.com/${repo}"
+  local marker="${XDG_CONFIG_HOME:-${HOME:-}/.config}/claude-command/star-offered"
+
+  [[ -n "${CLAUDE_COMMAND_NO_STAR:-}" ]] && return 0
+  [[ -n "${CI:-}" ]] && return 0
+  [[ -t 1 ]] || return 0
+  [[ "$(id -u 2> /dev/null)" == "0" ]] && return 0
+  [[ -e "$marker" ]] && return 0
+  [[ -n "${XDG_CONFIG_HOME:-}${HOME:-}" ]] || return 0
+  # Ask on stdin when it is a terminal, else on /dev/tty when it can be read
+  local tty_in="" tty_out=""
+  if [[ -t 0 ]]; then
+    tty_in="/dev/stdin"
+    tty_out="/dev/stdout"
+  elif ( : < /dev/tty ) 2> /dev/null; then
+    tty_in="/dev/tty"
+    tty_out="/dev/tty"
+  else
+    return 0
+  fi
+
+  # Offer only once, whatever the outcome below; skip if we cannot record it
+  { mkdir -p "$(dirname "$marker")" && : > "$marker"; } 2> /dev/null || return 0
+
+  local link_line="  If claude-command is useful, a star helps: ${url}"
+
+  if ! command -v gh &> /dev/null; then
+    echo ""
+    echo "$link_line"
+    return 0
+  fi
+
+  STAR_INTERRUPTED=false
+  local old_int_trap
+  old_int_trap="$(trap -p INT)"
+  trap 'STAR_INTERRUPTED=true' INT
+
+  local err_file rc=1
+  err_file="$(mktemp 2> /dev/null)" || err_file=""
+  if [[ -n "$err_file" ]]; then
+    run_gh_limited "$err_file" api --hostname github.com "user/starred/${repo}"
+    rc=$?
+  fi
+
+  if [[ $rc -eq 0 ]]; then
+    # Already starred: stay silent
+    :
+  elif [[ "$STAR_INTERRUPTED" == true ]]; then
+    :
+  elif [[ -n "$err_file" ]] && grep -q 'HTTP 404' "$err_file" 2> /dev/null; then
+    local answer=""
+    printf '\n  Star %s on GitHub now? [y/N] ' "$repo" > "$tty_out"
+    # Read in a subshell (default INT handler) so Ctrl-C ends the prompt at once
+    answer=$(read -r -t "${CLAUDE_COMMAND_STAR_TIMEOUT:-30}" a < "$tty_in" && printf '%s' "$a") || {
+      answer=""
+      echo "" > "$tty_out"
+    }
+    [[ "$STAR_INTERRUPTED" == true ]] && answer=""
+    if [[ "$answer" == [yY]* ]]; then
+      if run_gh_limited "$err_file" api --hostname github.com -X PUT "user/starred/${repo}"; then
+        echo "  Thank you for the star!"
+      else
+        echo "$link_line"
+      fi
+    fi
+  else
+    echo ""
+    echo "$link_line"
+  fi
+
+  [[ -n "$err_file" ]] && rm -f "$err_file"
+  if [[ -n "$old_int_trap" ]]; then
+    eval "$old_int_trap"
+  else
+    trap - INT
+  fi
+  return 0
+}
+
 # --- Uninstall mode ---
 if [[ "$UNINSTALL" == true ]]; then
   remove_block "$TARGET_FILE"
@@ -389,3 +494,5 @@ echo "  Settings  → $TARGET_SETTINGS"
 echo "  Rules     → $TARGET_FILE"
 echo ""
 echo "To uninstall: ./install.sh --uninstall ${TARGET_FILE}"
+
+offer_star || true
