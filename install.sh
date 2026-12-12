@@ -349,15 +349,25 @@ offer_star() {
   local marker="${XDG_CONFIG_HOME:-${HOME:-}/.config}/claude-command/star-offered"
 
   [[ -n "${CLAUDE_COMMAND_NO_STAR:-}" ]] && return 0
+  [[ -n "${CI:-}" ]] && return 0
+  [[ -t 1 ]] || return 0
+  [[ "$(id -u 2> /dev/null)" == "0" ]] && return 0
   [[ -e "$marker" ]] && return 0
   [[ -n "${XDG_CONFIG_HOME:-}${HOME:-}" ]] || return 0
-  # Need a terminal to ask on: stdin, or /dev/tty when stdin is piped
-  if [[ ! -t 0 ]] && ! ( : < /dev/tty ) 2> /dev/null; then
+  # Ask on stdin when it is a terminal, else on /dev/tty when it can be read
+  local tty_in="" tty_out=""
+  if [[ -t 0 ]]; then
+    tty_in="/dev/stdin"
+    tty_out="/dev/stdout"
+  elif ( : < /dev/tty ) 2> /dev/null; then
+    tty_in="/dev/tty"
+    tty_out="/dev/tty"
+  else
     return 0
   fi
 
-  # Offer only once, whatever the outcome below
-  { mkdir -p "$(dirname "$marker")" && : > "$marker"; } 2> /dev/null
+  # Offer only once, whatever the outcome below; skip if we cannot record it
+  { mkdir -p "$(dirname "$marker")" && : > "$marker"; } 2> /dev/null || return 0
 
   local link_line="  If claude-command is useful, a star helps: ${url}"
 
@@ -368,6 +378,8 @@ offer_star() {
   fi
 
   STAR_INTERRUPTED=false
+  local old_int_trap
+  old_int_trap="$(trap -p INT)"
   trap 'STAR_INTERRUPTED=true' INT
 
   local err_file rc=1
@@ -384,13 +396,12 @@ offer_star() {
     :
   elif [[ -n "$err_file" ]] && grep -q 'HTTP 404' "$err_file" 2> /dev/null; then
     local answer=""
-    echo ""
-    printf '  Star %s on GitHub now? [y/N] ' "$repo"
-    if [[ -t 0 ]]; then
-      read -r answer || answer=""
-    else
-      read -r answer < /dev/tty || answer=""
-    fi
+    printf '\n  Star %s on GitHub now? [y/N] ' "$repo" > "$tty_out"
+    # Read in a subshell (default INT handler) so Ctrl-C ends the prompt at once
+    answer=$(read -r -t "${CLAUDE_COMMAND_STAR_TIMEOUT:-30}" a < "$tty_in" && printf '%s' "$a") || {
+      answer=""
+      echo "" > "$tty_out"
+    }
     [[ "$STAR_INTERRUPTED" == true ]] && answer=""
     if [[ "$answer" == [yY]* ]]; then
       if run_gh_limited "$err_file" api --hostname github.com -X PUT "user/starred/${repo}"; then
@@ -405,7 +416,11 @@ offer_star() {
   fi
 
   [[ -n "$err_file" ]] && rm -f "$err_file"
-  trap - INT
+  if [[ -n "$old_int_trap" ]]; then
+    eval "$old_int_trap"
+  else
+    trap - INT
+  fi
   return 0
 }
 
