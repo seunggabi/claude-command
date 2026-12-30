@@ -19,11 +19,7 @@
       "Write(./.env)",
       "Write(./.env.*)",
       "Bash(ssh:*)"
-    ],
-    "defaultMode": "bypassPermissions"
-  },
-  "sandbox": {
-    "enabled": false
+    ]
   },
   "alwaysThinkingEnabled": true,
   "hooks": {

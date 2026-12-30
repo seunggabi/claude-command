@@ -91,6 +91,12 @@ Re-run the install command. The installer is idempotent — it replaces the mana
 
 ## Settings
 
+`settings.json` is merged into yours (a backup is made first). The merge adds a few environment values, `deny` rules for `.env` files, keys and `ssh`, always-on thinking, and the session log hook. Where a key exists on both sides, this repository's value wins.
+
+Permission prompts and the sandbox are left as you have them. To turn both off (`permissions.defaultMode: "bypassPermissions"` and `sandbox.enabled: false`), add `--bypass-permissions` to the install command. Claude Code then acts without asking, so use it only where you accept that.
+
+Versions up to v1.12.0 set both without asking, and updating does not undo it. To go back, remove `defaultMode` under `permissions` and the `sandbox` block from `~/.claude/settings.json` (or `.claude/settings.json` for a project install).
+
 Session logs are automatically saved to `.claude/logs/{session_id}.jsonl` via `UserPromptSubmit` hook.
 
 ## Commands
