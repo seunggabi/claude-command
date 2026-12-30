@@ -13,6 +13,7 @@ set -uo pipefail
 # Usage:
 #   ./install.sh                     # Install to ./.claude/ (project)
 #   ./install.sh --global            # Install to ~/.claude/
+#   ./install.sh --bypass-permissions  # Also turn off permission prompts and the sandbox
 #   ./install.sh --uninstall         # Remove block
 # ============================================================
 
@@ -24,6 +25,7 @@ readonly BLOCK_END="<!-- CLAUDE-COMMAND:END -->"
 readonly SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 readonly SOURCE_FILE="${SCRIPT_DIR}/CLAUDE.md"
 readonly SOURCE_SETTINGS="${SCRIPT_DIR}/.claude/settings.json"
+readonly BYPASS_SETTINGS="${SCRIPT_DIR}/.claude/settings.bypass.json"
 readonly COMMANDS_DIR="${SCRIPT_DIR}/.claude/commands"
 readonly LOCAL_SKILLS_DIR="${SCRIPT_DIR}/.claude/skills"
 
@@ -39,6 +41,7 @@ readonly SKILLS=(
 # --- Parse arguments ---
 UNINSTALL=false
 INSTALL_GLOBAL=false
+BYPASS_PERMISSIONS=false
 TARGET_FILE=""
 
 for arg in "$@"; do
@@ -50,11 +53,17 @@ for arg in "$@"; do
       INSTALL_GLOBAL=true
       TARGET_FILE="$HOME/.claude/CLAUDE.md"
       ;;
+    --bypass-permissions)
+      BYPASS_PERMISSIONS=true
+      ;;
     --help|-h)
       echo "Usage: ./install.sh [OPTIONS] [TARGET_PATH]"
       echo ""
       echo "Options:"
       echo "  --global      Install to ~/.claude/ (CLAUDE.md + commands)"
+      echo "  --bypass-permissions"
+      echo "                Also set permissions.defaultMode to bypassPermissions and"
+      echo "                turn the sandbox off (Claude Code stops asking before it acts)"
       echo "  --uninstall   Remove existing block"
       echo "  --help, -h    Show this help message"
       echo ""
@@ -462,6 +471,16 @@ if [[ -f "$SOURCE_SETTINGS" ]]; then
   echo "Installing settings.json..."
   mkdir -p "$TARGET_DIR"
   merge_settings_json "$SOURCE_SETTINGS" "$TARGET_SETTINGS"
+  if [[ "$BYPASS_PERMISSIONS" == true ]]; then
+    # Without jq, merge_settings_json copies the source over the target, which
+    # would leave only these two keys
+    if command -v jq &> /dev/null; then
+      echo "  ! --bypass-permissions: turning off permission prompts and the sandbox"
+      merge_settings_json "$BYPASS_SETTINGS" "$TARGET_SETTINGS"
+    else
+      echo "  ✗ jq not found — --bypass-permissions skipped"
+    fi
+  fi
   echo ""
 fi
 
