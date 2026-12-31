@@ -7,9 +7,9 @@ Custom commands for Claude Code CLI.
 Switch between Claude models:
 
 ```shell
-./model.sh sonnet    # Switch to Sonnet 4.6
-./model.sh opus      # Switch to Opus 4.6
-./model.sh haiku     # Switch to Haiku 3.5
+./model.sh sonnet    # Switch to the latest Sonnet
+./model.sh opus      # Switch to the latest Opus
+./model.sh haiku     # Switch to the latest Haiku
 ./model.sh show      # Show current model
 ```
 
@@ -52,7 +52,7 @@ git clone https://github.com/seunggabi/claude-command.git /tmp/claude-command \
 
 This installs:
 - Commands → `~/.claude/commands/`
-- Skills → `~/.claude/skills/` (strategy) + Claude Code Skills (obra/superpowers, blader/humanizer, nextlevelbuilder/ui-ux-pro-max-skill, vercel-labs/skills, seunggabi/mac-optimize)
+- Skills → `~/.claude/skills/` (strategy, windows-optimize) + Claude Code Skills (obra/superpowers, blader/humanizer, nextlevelbuilder/ui-ux-pro-max-skill, vercel-labs/skills, seunggabi/mac-optimize)
 - Settings → `~/.claude/settings.json`
 - Rules → `~/.claude/CLAUDE.md`
 
@@ -68,7 +68,7 @@ git clone https://github.com/seunggabi/claude-command.git /tmp/claude-command &&
 
 This installs:
 - Commands → `.claude/commands/`
-- Skills → `.claude/skills/` (strategy) + Claude Code Skills (obra/superpowers, blader/humanizer, nextlevelbuilder/ui-ux-pro-max-skill, vercel-labs/skills, seunggabi/mac-optimize)
+- Skills → `.claude/skills/` (strategy, windows-optimize) + Claude Code Skills (obra/superpowers, blader/humanizer, nextlevelbuilder/ui-ux-pro-max-skill, vercel-labs/skills, seunggabi/mac-optimize)
 - Settings → `.claude/settings.json`
 - Rules → `.claude/CLAUDE.md`
 
@@ -114,6 +114,7 @@ Session logs are automatically saved to `.claude/logs/{session_id}.jsonl` via `U
 | `/changelog`      | Generate changelog from commits                       |
 | `/strategy`       | Multi-agent repo analysis & next-step planning        |
 | `/mac-optimize`   | macOS checkup and cleanup (skill)                     |
+| `/windows-optimize` | Windows checkup and cleanup (skill)                 |
 
 ### `/commit-push-pr`
 
@@ -172,6 +173,10 @@ Also available as an auto-triggering skill — Claude will suggest it when you a
 ### `/mac-optimize`
 
 Installed as a skill from [seunggabi/mac-optimize](https://github.com/seunggabi/mac-optimize), which keeps its own docs and guard hook. It diagnoses the Mac, runs five read-or-clean agents in parallel, asks before anything that needs your decision, and ends with a before/after report. `/mac-optimize report` changes nothing.
+
+### `/windows-optimize`
+
+Installed as a skill from this repository. It checks the disk, startup programs and services on Windows, then guides disk cleanup, MySQL tuning, service management and bloatware removal.
 
 ## Conventions
 

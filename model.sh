@@ -3,10 +3,11 @@ set -euo pipefail
 
 readonly SETTINGS="$HOME/.claude/settings.json"
 
-# Model versions
-readonly HAIKU="${HAIKU:-claude-haiku-3-5-20251001}"
-readonly SONNET="${SONNET:-claude-sonnet-4-6}"
-readonly OPUS="${OPUS:-claude-opus-4-6}"
+# Aliases follow the latest version of each model. Set HAIKU, SONNET or OPUS
+# to a full model ID to pin a version.
+readonly HAIKU="${HAIKU:-haiku}"
+readonly SONNET="${SONNET:-sonnet}"
+readonly OPUS="${OPUS:-opus}"
 
 get_current_model() {
   if [[ ! -f "$SETTINGS" ]]; then
